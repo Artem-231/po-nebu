@@ -1,0 +1,215 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 1024px;
+  padding: 0 16px;
+  margin: 0 auto;
+  font: 16px/1.5 "Segoe UI", sans-serif;
+  color: #263746;
+}
+
+header, .field, #cities button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+header {
+  padding: 16px 0;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #cbd4dc;
+}
+
+.brand {
+  font-size: 23px;
+  color: #245e96;
+  font-weight: 600;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+  background: white;
+  padding: 8px 12px;
+  border: 1px solid #b9c6d3;
+  border-radius: 4px;
+  min-height: 42px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover:not(:disabled), #cities button[aria-pressed="true"] {
+  background: #dceafa;
+  color: #174f85;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 262px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+aside {
+  padding: 16px;
+  background: #f3f5f7;
+}
+
+h1, h2, p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin-bottom: 12px;
+  font-size: 19px;
+}
+
+label, #hint, #geo, #stamp, #storage, footer {
+  color: #526476;
+  font-size: 14px;
+}
+
+.field, #options, #hint, #geo, #message {
+  margin-top: 6px;
+}
+
+input {
+  min-width: 0;
+  width: 100%;
+  padding: 8px;
+}
+
+.field button, #refresh {
+  background: #286399;
+  border-color: #286399;
+  color: white;
+}
+
+#options {
+  list-style: none;
+  padding: 0;
+  border: 1px solid #b9c6d3;
+}
+
+#cities, #quick, #stamp, #remove {
+  margin-top: 12px;
+}
+
+#cities button, #options button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  overflow-wrap: anywhere;
+  padding: 8px;
+}
+
+#options button {
+  background: white;
+}
+
+#locate, #remove, #quick button {
+  padding: 6px 0;
+  margin-right: 10px;
+  border: 0;
+  background: transparent;
+  color: #245e96;
+  text-decoration: underline;
+  font-size: 15px;
+}
+
+#hint, #storage {
+  color: #aa3023;
+}
+
+p:empty, #cities:empty {
+  display: none;
+}
+
+#degrees {
+  font-size: 38px;
+  font-weight: 500;
+}
+
+#description {
+  display: inline;
+  margin-left: 12px;
+}
+
+#outlook {
+  margin-top: 24px;
+}
+
+#days div {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr 1fr;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid #d7dfe6;
+  align-items: center;
+}
+
+#days span:last-child {
+  text-align: right;
+  font-weight: 600;
+}
+
+footer {
+  padding: 16px 0;
+  margin-top: 24px;
+  border-top: 1px solid #cbd4dc;
+}
+
+a {
+  color: #245e96;
+}
+
+@media (max-width: 900px) {
+  #days div {
+    grid-template-columns: 1fr 1.3fr;
+  }
+
+  #days span:nth-child(2) {
+    text-align: right;
+  }
+}
+
+@media (max-width: 760px) {
+  main {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  header {
+    margin-bottom: 12px;
+  }
+
+  #cities {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  #cities button {
+    width: auto;
+    max-width: 100%;
+  }
+
+  #days div, #details {
+    font-size: 15px;
+  }
+}
