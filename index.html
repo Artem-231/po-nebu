@@ -6,6 +6,7 @@
   <title>По небу — прогноз на три дня</title>
   <link rel="icon" href="images/sun.svg">
   <link rel="stylesheet" href="css/weather.css">
+  <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <header>
@@ -14,6 +15,17 @@
   <main>
     <aside>
       <h2>Мои города</h2>
+      <form id="search" novalidate>
+        <label for="city">Добавить город</label>
+        <div class="field">
+          <input id="city" type="search" placeholder="Например, Казань" autocomplete="off" maxlength="70" aria-describedby="hint">
+          <button aria-label="Добавить город" title="Добавить город">+</button>
+        </div>
+        <p id="hint" role="status"></p>
+        <ul id="options" hidden aria-label="Подходящие города"></ul>
+      </form>
+      <div id="cities"></div>
+      <div id="quick"></div>
     </aside>
     <section aria-label="Погода">
       <div class="current">

@@ -1,0 +1,88 @@
+import { cities } from './data.js';
+
+const input = document.querySelector('#city');
+const options = document.querySelector('#options');
+const hint = document.querySelector('#hint');
+const list = document.querySelector('#cities');
+const place = document.querySelector('#place');
+const message = document.querySelector('#message');
+let places = [];
+let active = '';
+
+function draw() {
+  const focused = list.contains(document.activeElement);
+  list.replaceChildren();
+  for (const city of places) {
+    const button = document.createElement('button');
+    button.setAttribute('aria-pressed', String(city.name === active));
+    button.textContent = city.name;
+    button.addEventListener('click', () => {
+      active = city.name;
+      draw();
+    });
+    list.append(button);
+  }
+  if (focused) list.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  document.querySelector('#quick').hidden = places.length > 0;
+  place.textContent = active || 'Погода на три дня';
+  message.textContent = active ? '' : 'Добавьте город, чтобы увидеть прогноз.';
+}
+
+function add(city) {
+  const index = places.findIndex(item => item.name === city.name);
+  if (index >= 0) places[index] = city;
+  else places.push(city);
+  active = city.name;
+  input.value = '';
+  options.hidden = true;
+  hint.textContent = index >= 0 ? 'Это место уже есть в списке.' : '';
+  draw();
+}
+
+function normalize(text) {
+  return text.toLowerCase().trim().replaceAll('ё', 'е').replace(/[- ]+/g, ' ');
+}
+
+for (const city of cities.slice(0, 3)) {
+  const button = document.createElement('button');
+  button.textContent = city.name;
+  button.addEventListener('click', () => add(city));
+  document.querySelector('#quick').append(button);
+}
+
+input.addEventListener('input', () => {
+  const query = normalize(input.value);
+  const matches = cities.filter(city => normalize(city.name).includes(query)).slice(0, 6);
+  hint.textContent = query && !matches.length ? 'Такого города нет в справочнике.' : '';
+  options.replaceChildren();
+  options.hidden = !query || !matches.length;
+  for (const city of matches) {
+    const option = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = city.name;
+    button.addEventListener('click', () => {
+      add(city);
+      input.blur();
+    });
+    option.append(button);
+    options.append(option);
+  }
+});
+
+input.addEventListener('keydown', event => {
+  if (event.key === 'Escape') options.hidden = true;
+  if (event.key === 'ArrowDown' && !options.hidden) {
+    event.preventDefault();
+    options.querySelector('button').focus();
+  }
+});
+
+document.querySelector('#search').addEventListener('submit', event => {
+  event.preventDefault();
+  const match = cities.find(city => normalize(city.name) === normalize(input.value));
+  if (match) add(match);
+  else hint.textContent = 'Введите полное название города из списка.';
+});
+
+draw();
