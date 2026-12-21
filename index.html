@@ -11,6 +11,7 @@
 <body>
   <header>
     <div class="brand">По небу</div>
+    <button id="refresh">Обновить</button>
   </header>
   <main>
     <aside>
@@ -31,7 +32,17 @@
       <div class="current">
         <h1 id="place">Погода на три дня</h1>
         <p id="message" role="status">Добавьте город, чтобы увидеть прогноз.</p>
+        <div id="now" hidden>
+          <strong id="degrees"></strong>
+          <p id="description"></p>
+          <p id="details"></p>
+        </div>
       </div>
+      <section id="outlook" hidden>
+        <h2>Прогноз на три дня</h2>
+        <div id="days"></div>
+        <p id="stamp"></p>
+      </section>
     </section>
   </main>
   <footer>Прогноз погоды — <a href="https://open-meteo.com/">Open-Meteo</a></footer>

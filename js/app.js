@@ -1,4 +1,5 @@
 import { cities } from './data.js';
+import { forecast, showWeather } from './weather.js';
 
 const input = document.querySelector('#city');
 const options = document.querySelector('#options');
@@ -8,6 +9,8 @@ const place = document.querySelector('#place');
 const message = document.querySelector('#message');
 let places = [];
 let active = '';
+const reports = new Map();
+const refresh = document.querySelector('#refresh');
 
 function draw() {
   const focused = list.contains(document.activeElement);
@@ -16,6 +19,10 @@ function draw() {
     const button = document.createElement('button');
     button.setAttribute('aria-pressed', String(city.name === active));
     button.textContent = city.name;
+    const result = reports.get(city.name);
+    const value = document.createElement('span');
+    value.textContent = result?.error ? '!' : result?.current ? Math.round(result.current.temperature_2m) + '°' : '…';
+    button.append(value);
     button.addEventListener('click', () => {
       active = city.name;
       draw();
@@ -26,7 +33,26 @@ function draw() {
   document.querySelector('#quick').hidden = places.length > 0;
   place.textContent = active || 'Погода на три дня';
   message.textContent = active ? '' : 'Добавьте город, чтобы увидеть прогноз.';
+  refresh.disabled = !places.length;
+  showWeather(active, reports.get(active));
 }
+
+async function load(city) {
+  // При повторном обновлении только последний запрос меняет прогноз.
+  const loading = { pending: true };
+  reports.set(city.name, loading);
+  draw();
+  try {
+    const result = await forecast(city);
+    if (reports.get(city.name) === loading) reports.set(city.name, result);
+  } catch (error) {
+    console.warn('Погода', error);
+    if (reports.get(city.name) === loading) reports.set(city.name, { error: true });
+  }
+  draw();
+}
+
+refresh.addEventListener('click', () => places.forEach(load));
 
 function add(city) {
   const index = places.findIndex(item => item.name === city.name);
@@ -36,7 +62,7 @@ function add(city) {
   input.value = '';
   options.hidden = true;
   hint.textContent = index >= 0 ? 'Это место уже есть в списке.' : '';
-  draw();
+  load(city);
 }
 
 function normalize(text) {
