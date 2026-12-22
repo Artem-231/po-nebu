@@ -1,5 +1,6 @@
 import { cities } from './data.js';
 import { forecast, showWeather } from './weather.js';
+import { nearby } from './data.js';
 
 const input = document.querySelector('#city');
 const options = document.querySelector('#options');
@@ -60,6 +61,7 @@ function add(city) {
   else places.push(city);
   active = city.name;
   input.value = '';
+  geo.textContent = '';
   options.hidden = true;
   hint.textContent = index >= 0 ? 'Это место уже есть в списке.' : '';
   load(city);
@@ -111,4 +113,28 @@ document.querySelector('#search').addEventListener('submit', event => {
   else hint.textContent = 'Введите полное название города из списка.';
 });
 
+const locate = document.querySelector('#locate');
+const geo = document.querySelector('#geo');
+
+function findLocation() {
+  const previous = active;
+  locate.disabled = true;
+  geo.textContent = 'Определяем местоположение…';
+  function failed() {
+    locate.disabled = false;
+    geo.textContent = 'Местоположение недоступно. Укажите город в поле выше.';
+    if (!places.length) input.focus();
+  }
+  if (!navigator.geolocation) return failed();
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    locate.disabled = false;
+    geo.textContent = '';
+    if (active !== previous || input.value.trim()) return;
+    add({ name: nearby, lat: +coords.latitude.toFixed(3), lon: +coords.longitude.toFixed(3) });
+    hint.textContent = '';
+  }, failed, { timeout: 10000 });
+}
+
+locate.addEventListener('click', findLocation);
 draw();
+if (!places.length) findLocation();
