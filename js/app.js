@@ -1,6 +1,7 @@
 import { cities } from './data.js';
 import { forecast, showWeather } from './weather.js';
 import { nearby } from './data.js';
+import { storageKey } from './data.js';
 
 const input = document.querySelector('#city');
 const options = document.querySelector('#options');
@@ -12,6 +13,49 @@ let places = [];
 let active = '';
 const reports = new Map();
 const refresh = document.querySelector('#refresh');
+const remove = document.querySelector('#remove');
+const warning = document.querySelector('#storage');
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({ places, active }));
+    warning.textContent = '';
+  } catch (error) {
+    console.warn('Сохранение городов', error);
+    warning.textContent = 'Города останутся только в этой вкладке. Браузер запретил запись.';
+  }
+}
+
+function restore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved === null) return;
+    if (!Array.isArray(saved.places)) throw new Error('Нет списка городов');
+    for (const item of saved.places) {
+      const known = cities.find(city => city.name === item?.name);
+      const valid = item?.name === nearby && Number.isFinite(item.lat) && Math.abs(item.lat) <= 90
+        && Number.isFinite(item.lon) && Math.abs(item.lon) <= 180;
+      if ((!known && !valid) || places.some(city => city.name === item.name)) {
+        throw new Error('Некорректное место');
+      }
+      places.push(known || item);
+    }
+    active = places.some(city => city.name === saved.active) ? saved.active : places[0]?.name || '';
+  } catch (error) {
+    console.warn('Чтение городов', error);
+    active = places[0]?.name || '';
+    warning.textContent = 'Список не удалось прочитать полностью. Добавьте недостающие города заново.';
+  }
+}
+
+remove.addEventListener('click', () => {
+  places = places.filter(city => city.name !== active);
+  reports.delete(active);
+  active = places[0]?.name || '';
+  save();
+  draw();
+  input.focus();
+});
 
 function draw() {
   const focused = list.contains(document.activeElement);
@@ -26,6 +70,7 @@ function draw() {
     button.append(value);
     button.addEventListener('click', () => {
       active = city.name;
+      save();
       draw();
     });
     list.append(button);
@@ -36,6 +81,7 @@ function draw() {
   message.textContent = active ? '' : 'Добавьте город, чтобы увидеть прогноз.';
   refresh.disabled = !places.length;
   showWeather(active, reports.get(active));
+  remove.hidden = !active;
 }
 
 async function load(city) {
@@ -64,6 +110,7 @@ function add(city) {
   geo.textContent = '';
   options.hidden = true;
   hint.textContent = index >= 0 ? 'Это место уже есть в списке.' : '';
+  save();
   load(city);
 }
 
@@ -136,5 +183,7 @@ function findLocation() {
 }
 
 locate.addEventListener('click', findLocation);
+restore();
+places.forEach(load);
 draw();
 if (!places.length) findLocation();

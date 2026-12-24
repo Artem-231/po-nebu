@@ -41,3 +41,4 @@ export const conditions = [
   [[95, 96, 99], 'Гроза']
 ];
 export const nearby = 'Моё местоположение';
+export const storageKey = 'po-nebu.places.v1';
