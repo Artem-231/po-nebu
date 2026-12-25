@@ -15,3 +15,5 @@
 Откройте папку в VS Code и запустите `index.html` через Live Server.
 
 [Открыть прогноз](https://artem-231.github.io/po-nebu/)
+
+[Демонстрация](https://drive.google.com/file/d/1q3sGP7f3cKAsADWsRWmwv5oDmjNQJ8HX/view?usp=sharing)
